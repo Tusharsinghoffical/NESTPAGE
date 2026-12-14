@@ -10,7 +10,6 @@ import {
 export async function GET() {
   const store = getEnquiriesStore();
   return NextResponse.json({
-    enquiries: store.slice(0, 20),
     total: store.length,
   });
 }

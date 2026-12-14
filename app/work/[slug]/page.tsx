@@ -8,12 +8,20 @@ import SubpageHero from '@/components/SubpageHero';
 import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
 import CaseVideoPlayer from '@/components/CaseVideoPlayer';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import JsonLd from '@/components/JsonLd';
 import {
   CASE_STUDIES,
   CREATORS,
   getCaseStudyBySlug,
   getServiceBySlug,
 } from '@/lib/data';
+import {
+  buildCaseStudySchema,
+  buildPageMetadata,
+  buildWebPageSchema,
+  getCaseStudyMetaCopy,
+} from '@/lib/seo';
 
 interface CaseStudyDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -28,11 +36,29 @@ export async function generateMetadata({
 }: CaseStudyDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudyBySlug(slug);
-  if (!study) return { title: 'Case Study Not Found — NEST' };
-  return {
-    title: `${study.brand} ${study.title} — NEST Case Study`,
-    description: study.objective,
-  };
+  if (!study) {
+    return buildPageMetadata({
+      title: 'Case Study Not Found — NEST',
+      description: 'The requested NEST campaign case study could not be found.',
+      path: `/work/${slug}`,
+      noIndex: true,
+    });
+  }
+  const meta = getCaseStudyMetaCopy(study);
+  return buildPageMetadata({
+    title: meta.title,
+    description: meta.description,
+    path: `/work/${study.slug}`,
+    ogImage: study.posterSrc,
+    ogImageAlt: `${study.brand} × NEST — ${study.title} (${study.viewsLabel})`,
+    ogType: 'article',
+    keywords: [
+      `${study.brand} influencer campaign`,
+      `${study.brand} ${study.tag}`,
+      'NEST case study',
+      'Gen Z creator marketing India',
+    ],
+  });
 }
 
 export default async function CaseStudyDetailPage({
@@ -53,6 +79,15 @@ export default async function CaseStudyDetailPage({
 
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: `${study.brand} ${study.title} (${study.viewsLabel}) | NEST`,
+          description: study.objective,
+          path: `/work/${study.slug}`,
+        })}
+      />
+      <JsonLd data={buildCaseStudySchema(study)} />
+
       <SubpageHero
         eyebrow={`${study.brand} · ${study.tag} · ${study.period}`}
         title={
@@ -84,8 +119,22 @@ export default async function CaseStudyDetailPage({
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
           <div className="max-w-[1296px] mx-auto space-y-16">
+            <div>
+              <Breadcrumbs
+                items={[
+                  { name: 'Home', path: '/' },
+                  { name: 'Work', path: '/work' },
+                  {
+                    name: `${study.brand} — ${study.title}`,
+                    path: `/work/${study.slug}`,
+                  },
+                ]}
+              />
             {/* Metrics Row */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {study.metrics.map((metric) => (
@@ -101,6 +150,7 @@ export default async function CaseStudyDetailPage({
                   </div>
                 </div>
               ))}
+            </div>
             </div>
 
             {/* Video + Strategy Split */}
@@ -196,7 +246,7 @@ export default async function CaseStudyDetailPage({
                       <div className="aspect-[492/640] overflow-hidden bg-[#222]">
                         <Image
                           src={creator.image}
-                          alt={creator.name}
+                          alt={`${creator.name} (${creator.handle}), Gen Z ${creator.niches[0]} creator from ${creator.city}`}
                           width={492}
                           height={640}
                           referrerPolicy="no-referrer"

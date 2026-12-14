@@ -13,7 +13,6 @@ const ALLOWED_PLATFORMS = new Set(['Instagram', 'YouTube', 'Both']);
 export async function GET() {
   const store = getCreatorAppsStore();
   return NextResponse.json({
-    applications: store.slice(0, 20),
     total: store.length,
   });
 }

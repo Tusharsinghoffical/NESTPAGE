@@ -5,17 +5,56 @@ import SubpageHero from '@/components/SubpageHero';
 import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
 import WorkExplorer from '@/components/WorkExplorer';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import JsonLd from '@/components/JsonLd';
 import { CASE_STUDIES } from '@/lib/data';
+import {
+  absoluteUrl,
+  buildPageMetadata,
+  buildWebPageSchema,
+} from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Work & Case Studies — NEST Creator-Led Agency',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Work & Case Studies — 447M+ Creator Views | NEST',
   description:
-    'Explore 400M+ views of Flipkart, Myntra, IKEA, and Gen Z creator campaigns produced by NEST.',
-};
+    'Explore 447M+ views of Flipkart, Myntra, IKEA, and Gen Z creator campaigns produced by NEST Agency in New Delhi with real Reels and results.',
+  path: '/work',
+  keywords: [
+    'influencer marketing case studies India',
+    'Flipkart UGC campaign',
+    'Myntra UGC series',
+    'IKEA India creator collab',
+    'NEST agency portfolio',
+  ],
+});
 
 export default function WorkPage() {
+  const workListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'NEST Creator Campaign Case Studies',
+    numberOfItems: CASE_STUDIES.length,
+    itemListElement: CASE_STUDIES.map((study, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: `${study.brand} — ${study.title} (${study.viewsLabel})`,
+      url: absoluteUrl(`/work/${study.slug}`),
+    })),
+  };
+
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: 'Work & Case Studies — 447M+ Creator Views | NEST',
+          description:
+            'Explore 447M+ views of Flipkart, Myntra, IKEA, and Gen Z creator campaigns produced by NEST Agency in New Delhi.',
+          path: '/work',
+          type: 'CollectionPage',
+        })}
+      />
+      <JsonLd data={workListSchema} />
+
       <SubpageHero
         eyebrow="Case Studies · 447M+ Tracked Views"
         title={
@@ -38,8 +77,17 @@ export default function WorkPage() {
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
           <div className="max-w-[1296px] mx-auto">
+            <Breadcrumbs
+              items={[
+                { name: 'Home', path: '/' },
+                { name: 'Work', path: '/work' },
+              ]}
+            />
             <WorkExplorer studies={CASE_STUDIES} />
           </div>
         </main>

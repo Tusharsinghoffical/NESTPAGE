@@ -12,7 +12,6 @@ import {
 export async function GET() {
   const store = getApplicationsStore();
   return NextResponse.json({
-    applications: store.slice(0, 20),
     total: store.length,
   });
 }

@@ -7,7 +7,15 @@ import SubpageHero from '@/components/SubpageHero';
 import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
 import JobApplicationForm from '@/components/JobApplicationForm';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import JsonLd from '@/components/JsonLd';
 import { AGENCY_CONTACT, CAREER_ROLES, getCareerRoleBySlug } from '@/lib/data';
+import {
+  buildJobPostingSchema,
+  buildPageMetadata,
+  buildWebPageSchema,
+  getCareerRoleMetaCopy,
+} from '@/lib/seo';
 
 interface CareerDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -22,11 +30,25 @@ export async function generateMetadata({
 }: CareerDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const role = getCareerRoleBySlug(slug);
-  if (!role) return { title: 'Role Not Found — NEST Careers' };
-  return {
-    title: `${role.title} — NEST Careers`,
-    description: role.summary,
-  };
+  if (!role) {
+    return buildPageMetadata({
+      title: 'Role Not Found — NEST Careers',
+      description: 'The requested career role at NEST could not be found.',
+      path: `/careers/${slug}`,
+      noIndex: true,
+    });
+  }
+  const meta = getCareerRoleMetaCopy(role);
+  return buildPageMetadata({
+    title: meta.title,
+    description: meta.description,
+    path: `/careers/${role.slug}`,
+    keywords: [
+      `${role.title} New Delhi`,
+      `${role.department} jobs Delhi`,
+      'NEST agency careers',
+    ],
+  });
 }
 
 export default async function CareerDetailPage({
@@ -40,6 +62,15 @@ export default async function CareerDetailPage({
 
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: `${role.title} (${role.location}) | NEST Careers`,
+          description: role.summary,
+          path: `/careers/${role.slug}`,
+        })}
+      />
+      <JsonLd data={buildJobPostingSchema(role)} />
+
       <SubpageHero
         eyebrow={`${role.department} · ${role.location} · ${role.experience}`}
         title={role.title}
@@ -66,8 +97,19 @@ export default async function CareerDetailPage({
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
           <div className="max-w-[1296px] mx-auto space-y-14">
+            <div>
+              <Breadcrumbs
+                items={[
+                  { name: 'Home', path: '/' },
+                  { name: 'Careers', path: '/careers' },
+                  { name: role.title, path: `/careers/${role.slug}` },
+                ]}
+              />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7 space-y-6">
                 <div className="bg-white rounded-[28px] border-2 border-[#0C0C0C] p-[clamp(24px,4vw,38px)]">
@@ -125,6 +167,7 @@ export default async function CareerDetailPage({
               <div className="lg:col-span-5">
                 <JobApplicationForm role={role} />
               </div>
+            </div>
             </div>
 
             <section className="pt-8 border-t-2 border-[#0C0C0C]">

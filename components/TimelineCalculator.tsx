@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Calendar } from 'lucide-react';
 import type { ProcessStep } from '@/lib/types';
@@ -16,28 +16,37 @@ const STEP_BADGE_CLASS: Record<string, string> = {
   '04': 'bg-[#FFB547] text-[#0C0C0C]',
 };
 
+const DEFAULT_SSR_DATE = '2026-12-15';
+
 function addDays(base: Date, days: number): string {
   const next = new Date(base.getTime());
   next.setDate(next.getDate() + days);
   return next.toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
+    timeZone: 'UTC',
   });
 }
 
 export default function TimelineCalculator({ steps }: TimelineCalculatorProps) {
-  const todayIso = useMemo(() => {
-    const d = new Date();
-    return d.toISOString().split('T')[0];
-  }, []);
-
-  const [kickoffDate, setKickoffDate] = useState(todayIso);
+  const [kickoffDate, setKickoffDate] = useState(DEFAULT_SSR_DATE);
   const [scale, setScale] = useState<'sprint' | 'wave' | 'takeover'>('wave');
+
+  useEffect(() => {
+    const now = new Date();
+    const localIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+      2,
+      '0'
+    )}-${String(now.getDate()).padStart(2, '0')}`;
+    setKickoffDate(localIso);
+  }, []);
 
   const multiplier = scale === 'sprint' ? 0.8 : scale === 'wave' ? 1 : 1.5;
 
   const schedule = useMemo(() => {
-    const start = kickoffDate ? new Date(`${kickoffDate}T00:00:00`) : new Date();
+    const start = kickoffDate
+      ? new Date(`${kickoffDate}T00:00:00Z`)
+      : new Date(`${DEFAULT_SSR_DATE}T00:00:00Z`);
     let elapsed = 0;
     return steps.map((step) => {
       const days = Math.max(1, Math.round(step.durationDays * multiplier));

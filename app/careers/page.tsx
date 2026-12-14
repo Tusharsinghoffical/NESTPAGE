@@ -5,13 +5,23 @@ import { ArrowUpRight, MapPin } from 'lucide-react';
 import SubpageHero from '@/components/SubpageHero';
 import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import JsonLd from '@/components/JsonLd';
 import { AGENCY_CONTACT, CAREER_ROLES } from '@/lib/data';
+import { buildPageMetadata, buildWebPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Careers — Join the NEST in New Delhi',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Careers at NEST — Creator Agency Jobs in New Delhi',
   description:
-    'Open roles at NEST in CR Park, New Delhi: Influencer Marketing, Talent Management, Business Development, and Content Writing.',
-};
+    'Apply for open roles at NEST in CR Park, New Delhi: Influencer Marketing Executive, Talent Management, Business Development, and Content Writer.',
+  path: '/careers',
+  keywords: [
+    'influencer marketing jobs New Delhi',
+    'talent management jobs Delhi',
+    'social media agency careers CR Park',
+    'NEST agency hiring',
+  ],
+});
 
 const ROLE_STYLES: Record<string, { card: string; cta: string }> = {
   'influencer-marketing-executive': {
@@ -35,6 +45,16 @@ const ROLE_STYLES: Record<string, { card: string; cta: string }> = {
 export default function CareersPage() {
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: 'Careers at NEST — Creator Agency Jobs in New Delhi',
+          description:
+            'Apply for open roles at NEST in CR Park, New Delhi across Influencer Marketing, Talent Management, Business Development, and Content Writing.',
+          path: '/careers',
+          type: 'CollectionPage',
+        })}
+      />
+
       <SubpageHero
         eyebrow="Join the NEST · CR Park, New Delhi"
         title={
@@ -57,8 +77,18 @@ export default function CareersPage() {
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
           <div className="max-w-[1296px] mx-auto space-y-14">
+            <div>
+              <Breadcrumbs
+                items={[
+                  { name: 'Home', path: '/' },
+                  { name: 'Careers', path: '/careers' },
+                ]}
+              />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {CAREER_ROLES.map((role) => {
                 const palette =
@@ -96,6 +126,7 @@ export default function CareersPage() {
                   </div>
                 );
               })}
+            </div>
             </div>
 
             <section className="rounded-[28px] bg-white border-2 border-[#0C0C0C] p-[clamp(24px,4vw,42px)] grid grid-cols-1 md:grid-cols-3 gap-6">

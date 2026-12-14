@@ -1,0 +1,12 @@
+/* TEAM */
+Agency: NEST — Creator-Led Agency (NEST Entertainment)
+Location: CR Park, New Delhi, India
+Contact: Admin@thefluencers.com
+Instagram: @nestagencyhq
+LinkedIn: https://www.linkedin.com/company/nest-entertainmentt/
+
+/* SITE */
+Last update: 2026-12-14
+Language: English (India)
+Standards: HTML5, CSS3, Schema.org JSON-LD, Open Graph, llms.txt, IndexNow
+Stack: Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4

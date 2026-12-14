@@ -8,7 +8,10 @@ import SubpageHero from '@/components/SubpageHero';
 import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
 import CreatorBookingPanel from '@/components/CreatorBookingPanel';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import JsonLd from '@/components/JsonLd';
 import { CREATORS, getCreatorBySlug } from '@/lib/data';
+import { buildCreatorProfileSchema, buildPageMetadata } from '@/lib/seo';
 
 interface CreatorDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -23,11 +26,31 @@ export async function generateMetadata({
 }: CreatorDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const creator = getCreatorBySlug(slug);
-  if (!creator) return { title: 'Creator Not Found — NEST' };
-  return {
-    title: `${creator.name} (${creator.handle}) — NEST Exclusive Creator`,
-    description: creator.bio,
-  };
+  if (!creator) {
+    return buildPageMetadata({
+      title: 'Creator Not Found — NEST',
+      description: 'The requested NEST exclusive creator profile could not be found.',
+      path: `/creators/${slug}`,
+      noIndex: true,
+    });
+  }
+  return buildPageMetadata({
+    title: `${creator.name} (${creator.handle}) — NEST Creator`,
+    description: `Book ${creator.name} (${creator.handle}), ${creator.igFollowers} IG followers, ${creator.engagementRate} ER Gen Z ${creator.niches.join(
+      ' & '
+    )} creator in ${creator.city} via NEST.`,
+    path: `/creators/${creator.slug}`,
+    ogImage: creator.image,
+    ogImageAlt: `${creator.name} (${creator.handle}) — NEST Exclusive Creator`,
+    ogType: 'profile',
+    keywords: [
+      creator.name,
+      creator.handle,
+      `${creator.city} influencer`,
+      ...creator.niches,
+      'NEST creator',
+    ],
+  });
 }
 
 export default async function CreatorDetailPage({
@@ -45,6 +68,8 @@ export default async function CreatorDetailPage({
 
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd data={buildCreatorProfileSchema(creator)} />
+
       <SubpageHero
         eyebrow={`NEST Exclusive · ${creator.city}`}
         title={
@@ -79,8 +104,19 @@ export default async function CreatorDetailPage({
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
           <div className="max-w-[1296px] mx-auto space-y-16">
+            <div>
+              <Breadcrumbs
+                items={[
+                  { name: 'Home', path: '/' },
+                  { name: 'Creators', path: '/creators' },
+                  { name: creator.name, path: `/creators/${creator.slug}` },
+                ]}
+              />
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Portrait + Key Stats */}
               <div className="lg:col-span-5 space-y-5">
@@ -88,7 +124,7 @@ export default async function CreatorDetailPage({
                   <div className="aspect-[492/640] bg-[#222]">
                     <Image
                       src={creator.image}
-                      alt={creator.name}
+                      alt={`${creator.name} (${creator.handle}), Gen Z ${creator.niches.join(' and ')} creator from ${creator.city}`}
                       width={492}
                       height={640}
                       priority
@@ -195,6 +231,7 @@ export default async function CreatorDetailPage({
                 <CreatorBookingPanel creator={creator} />
               </div>
             </div>
+            </div>
 
             {/* Related Creators */}
             {relatedCreators.length > 0 && (
@@ -217,7 +254,7 @@ export default async function CreatorDetailPage({
                       <div className="aspect-[492/640] bg-[#222]">
                         <Image
                           src={other.image}
-                          alt={other.name}
+                          alt={`${other.name} (${other.handle}), ${other.niches[0]} creator from ${other.city}`}
                           width={492}
                           height={640}
                           referrerPolicy="no-referrer"

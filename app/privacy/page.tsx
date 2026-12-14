@@ -4,17 +4,30 @@ import type { Metadata } from 'next';
 import SubpageHero from '@/components/SubpageHero';
 import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import JsonLd from '@/components/JsonLd';
 import { AGENCY_CONTACT } from '@/lib/data';
+import { buildPageMetadata, buildWebPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Privacy Policy — NEST Creator-Led Agency',
   description:
-    'How NEST handles brand enquiries, creator onboarding details, and job applications.',
-};
+    'Read how NEST Creator-Led Agency in New Delhi handles brand campaign briefs, creator onboarding details, browser shortlist data, and job applications.',
+  path: '/privacy',
+});
 
 export default function PrivacyPage() {
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: 'Privacy Policy — NEST Creator-Led Agency',
+          description:
+            'How NEST handles brand enquiries, creator onboarding details, and job applications.',
+          path: '/privacy',
+        })}
+      />
+
       <SubpageHero
         eyebrow="Legal · Updated 2026"
         title="Privacy Policy"
@@ -22,8 +35,18 @@ export default function PrivacyPage() {
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
-          <div className="max-w-[920px] mx-auto bg-white rounded-[28px] border-2 border-[#0C0C0C] p-[clamp(26px,4vw,48px)] space-y-8">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
+          <div className="max-w-[920px] mx-auto">
+            <Breadcrumbs
+              items={[
+                { name: 'Home', path: '/' },
+                { name: 'Privacy Policy', path: '/privacy' },
+              ]}
+            />
+          <div className="bg-white rounded-[28px] border-2 border-[#0C0C0C] p-[clamp(26px,4vw,48px)] space-y-8">
             <section className="space-y-2">
               <h2 className="m-0 font-display font-bold text-2xl">
                 1. Information You Share
@@ -80,6 +103,7 @@ export default function PrivacyPage() {
                 .
               </p>
             </section>
+          </div>
           </div>
         </main>
       </PageTransition>

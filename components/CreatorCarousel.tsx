@@ -60,7 +60,7 @@ export default function CreatorCarousel({ creators }: CreatorCarouselProps) {
               <div className="aspect-[492/640] overflow-hidden bg-[#222]">
                 <Image
                   src={creator.image}
-                  alt={creator.name}
+                  alt={`${creator.name} (${creator.handle}), Gen Z ${creator.niches[0]} creator from ${creator.city}`}
                   width={492}
                   height={640}
                   referrerPolicy="no-referrer"

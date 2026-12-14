@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import SiteNav from '@/components/SiteNav';
@@ -7,6 +8,12 @@ import HeroStage from '@/components/HeroStage';
 import AutoPlayVideo from '@/components/AutoPlayVideo';
 import CreatorCarousel from '@/components/CreatorCarousel';
 import CaseStudyCard from '@/components/CaseStudyCard';
+import JsonLd from '@/components/JsonLd';
+import {
+  buildHomeItemListsSchema,
+  buildPageMetadata,
+  buildWebPageSchema,
+} from '@/lib/seo';
 import {
   AGENCY_CONTACT,
   AGENCY_STATS,
@@ -60,11 +67,34 @@ const CALENDAR_CHIP_CLASS: Record<string, string> = {
   '#A48BFF': 'bg-[#A48BFF] text-[#0C0C0C]',
 };
 
+export const metadata: Metadata = buildPageMetadata({
+  title: 'NEST — Gen Z Creator-Led Agency in New Delhi',
+  description:
+    'NEST is a Gen Z creator-led agency in New Delhi delivering influencer campaigns, ad-ready UGC & Reels, creator management, and social media growth.',
+  path: '/',
+  keywords: [
+    'Gen Z influencer marketing agency New Delhi',
+    'creator-led agency India',
+    'UGC and Reels agency Delhi',
+    'NEST creator agency',
+  ],
+});
+
 export default function HomePage() {
   const homeCaseStudies = CASE_STUDIES.filter((c) => c.featuredOnHome);
 
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-w-0">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: 'NEST — Gen Z Creator-Led Agency in New Delhi',
+          description:
+            'NEST is a Gen Z creator-led agency in New Delhi delivering influencer campaigns, ad-ready UGC & Reels, creator management, and social media growth.',
+          path: '/',
+        })}
+      />
+      <JsonLd data={buildHomeItemListsSchema()} />
+      <main id="main-content">
       {/* HERO */}
       <section
         id="top"
@@ -299,7 +329,7 @@ export default function HomePage() {
                     src="/ugc3.mp4"
                     poster="/ugc3.jpg"
                     ariaHidden
-                    preload="auto"
+                    preload="metadata"
                   />
                 </div>
                 <div className="relative w-[108px] h-[196px] rounded-[20px] border-[5px] border-[#2A2A2A] bg-[#111] overflow-hidden">
@@ -307,7 +337,7 @@ export default function HomePage() {
                     src="/ugc1.mp4"
                     poster="/ugc1.jpg"
                     ariaHidden
-                    preload="auto"
+                    preload="metadata"
                   />
                 </div>
                 <div className="relative w-[96px] h-[170px] rounded-[18px] border-[5px] border-[#2A2A2A] bg-[#A48BFF] overflow-hidden">
@@ -315,7 +345,7 @@ export default function HomePage() {
                     src="/ugc2.mp4"
                     poster="/ugc2.jpg"
                     ariaHidden
-                    preload="auto"
+                    preload="metadata"
                   />
                 </div>
               </div>
@@ -657,6 +687,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </main>
 
       <SiteFooter />
     </div>

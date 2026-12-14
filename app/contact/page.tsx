@@ -5,17 +5,39 @@ import SubpageHero from '@/components/SubpageHero';
 import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
 import CampaignBriefForm from '@/components/CampaignBriefForm';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import FaqSection from '@/components/FaqSection';
+import JsonLd from '@/components/JsonLd';
 import { AGENCY_CONTACT } from '@/lib/data';
+import { CONTACT_FAQS } from '@/lib/aeo-data';
+import { buildPageMetadata, buildWebPageSchema } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Start a Campaign — Contact NEST Agency',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Start a Creator Campaign — Contact NEST New Delhi',
   description:
-    'Send a creator campaign brief, UGC enquiry, or brand partnership request to NEST in CR Park, New Delhi.',
-};
+    'Send a creator campaign brief, UGC enquiry, or brand partnership request to NEST in CR Park, New Delhi. Tailored creator shortlists within 24 hours.',
+  path: '/contact',
+  keywords: [
+    'contact NEST agency Delhi',
+    'hire influencer marketing agency India',
+    'book Gen Z creators Delhi',
+    'UGC campaign brief',
+  ],
+});
 
 export default function ContactPage() {
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: 'Start a Creator Campaign — Contact NEST New Delhi',
+          description:
+            'Send a creator campaign brief, UGC enquiry, or brand partnership request to NEST in CR Park, New Delhi.',
+          path: '/contact',
+          type: 'ContactPage',
+        })}
+      />
+
       <SubpageHero
         eyebrow="CR Park, New Delhi · Replies in <24 hrs"
         title={
@@ -30,8 +52,19 @@ export default function ContactPage() {
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
-          <div className="max-w-[1296px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
+          <div className="max-w-[1296px] mx-auto space-y-14">
+            <div>
+              <Breadcrumbs
+                items={[
+                  { name: 'Home', path: '/' },
+                  { name: 'Contact', path: '/contact' },
+                ]}
+              />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8">
               <Suspense
                 fallback={
@@ -123,6 +156,14 @@ export default function ContactPage() {
                 </a>
               </div>
             </aside>
+          </div>
+            </div>
+
+            <FaqSection
+              heading="Before you hit send"
+              description="Quick answers on response times, creator shortlists, and talent applications."
+              faqs={CONTACT_FAQS}
+            />
           </div>
         </main>
       </PageTransition>

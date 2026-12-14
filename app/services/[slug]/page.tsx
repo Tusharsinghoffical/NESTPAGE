@@ -9,12 +9,20 @@ import SiteFooter from '@/components/SiteFooter';
 import PageTransition from '@/components/PageTransition';
 import ServiceEstimator from '@/components/ServiceEstimator';
 import CaseStudyCard from '@/components/CaseStudyCard';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import JsonLd from '@/components/JsonLd';
 import {
   CASE_STUDIES,
   CREATORS,
   SERVICES,
   getServiceBySlug,
 } from '@/lib/data';
+import {
+  buildPageMetadata,
+  buildServiceSchema,
+  buildWebPageSchema,
+  getServiceMetaCopy,
+} from '@/lib/seo';
 
 interface ServiceDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -29,11 +37,26 @@ export async function generateMetadata({
 }: ServiceDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const service = getServiceBySlug(slug);
-  if (!service) return { title: 'Service Not Found — NEST' };
-  return {
-    title: `${service.title} — NEST Agency`,
-    description: service.shortDescription,
-  };
+  if (!service) {
+    return buildPageMetadata({
+      title: 'Service Not Found — NEST',
+      description: 'The requested NEST agency service page could not be found.',
+      path: `/services/${slug}`,
+      noIndex: true,
+    });
+  }
+  const meta = getServiceMetaCopy(service);
+  return buildPageMetadata({
+    title: meta.title,
+    description: meta.description,
+    path: `/services/${service.slug}`,
+    keywords: [
+      `${service.title} agency India`,
+      `${service.title} New Delhi`,
+      ...service.bullets,
+      'NEST agency',
+    ],
+  });
 }
 
 export default async function ServiceDetailPage({
@@ -52,6 +75,15 @@ export default async function ServiceDetailPage({
 
   return (
     <div className="font-body text-[#0C0C0C] bg-[#F4F4EF] min-h-screen flex flex-col">
+      <JsonLd
+        data={buildWebPageSchema({
+          title: `${service.title} Agency in New Delhi | NEST`,
+          description: service.fullDescription,
+          path: `/services/${service.slug}`,
+        })}
+      />
+      <JsonLd data={buildServiceSchema(service)} />
+
       <SubpageHero
         eyebrow={`Service ${service.number} · ${service.turnaround}`}
         title={service.title}
@@ -76,8 +108,19 @@ export default async function ServiceDetailPage({
       />
 
       <PageTransition>
-        <main className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]">
+        <main
+          id="main-content"
+          className="py-[clamp(48px,8vw,96px)] px-[clamp(20px,5vw,72px)]"
+        >
           <div className="max-w-[1296px] mx-auto space-y-16">
+            <div>
+              <Breadcrumbs
+                items={[
+                  { name: 'Home', path: '/' },
+                  { name: 'Services', path: '/services' },
+                  { name: service.title, path: `/services/${service.slug}` },
+                ]}
+              />
             {/* Deliverables + Ideal For */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 bg-white rounded-[28px] p-[clamp(24px,4vw,40px)] border-2 border-[#0C0C0C]">
@@ -126,6 +169,7 @@ export default async function ServiceDetailPage({
                   </div>
                 </div>
               </div>
+            </div>
             </div>
 
             {/* Interactive Tier & Scope Estimator */}
@@ -188,7 +232,7 @@ export default async function ServiceDetailPage({
                       <div className="aspect-[492/640] overflow-hidden bg-[#222]">
                         <Image
                           src={creator.image}
-                          alt={creator.name}
+                          alt={`${creator.name} (${creator.handle}), Gen Z ${creator.niches[0]} creator from ${creator.city} at NEST`}
                           width={492}
                           height={640}
                           referrerPolicy="no-referrer"
